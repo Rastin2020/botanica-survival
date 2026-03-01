@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Botanica | Field Guide</title>
+    
+    <link rel="manifest" href="manifest.json">
+    
+    <meta name="theme-color" content="#2d5a27">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>Botanica</h1>
+        <span id="network-status" class="status-badge online">Online</span>
+    </header>
+
+    <main class="container">
+        <div class="search-bar">
+            <input type="text" id="search-input" placeholder="Search remedies or plants...">
+        </div>
+
+        <ul id="entry-list" class="entry-list">
+            <li class="entry-card">
+                <h3>Loading database...</h3>
+            </li>
+        </ul>
+    </main>
+
+    <script>
+        // --- OFFLINE DATABASE (Mock JSON) ---
+        const database = [
+            {
+                name: "Yarrow (Achillea millefolium)",
+                use: "Stops bleeding, reduces fever.",
+                preparation: "Crush fresh leaves and apply to wounds, or steep dried flowers for tea."
+            },
+            {
+                name: "Plantain (Plantago major)",
+                use: "Draws out toxins from insect bites and stings.",
+                preparation: "Chew the leaf to create a poultice and apply directly to the sting."
+            },
+            {
+                name: "Willow Bark (Salix)",
+                use: "Pain relief, reduces inflammation (natural aspirin).",
+                preparation: "Boil the inner bark for 15 minutes to make a strong decoction."
+            },
+            {
+                name: "Pine Resin",
+                use: "Waterproofing, fire-starting, antibacterial wound sealant.",
+                preparation: "Melt over low heat and mix with charcoal and plant fibers to make pitch."
+            },
+            {
+                name: "Calendula (Calendula officinalis)",
+                use: "Heals minor cuts, scrapes, and burns. (Non-toxic and safe for felines).",
+                preparation: "Infuse dried flower heads in a carrier oil for 4 weeks in the sun, strain, and apply."
+            },
+            {
+                name: "Wild Yeast Starter",
+                use: "Off-grid baking and sourdough bread leavening.",
+                preparation: "Mix equal parts unbleached flour and water. Leave loosely covered, discarding half and feeding daily until bubbly."
+            },
+            {
+                name: "Lacto-Fermented Vegetables",
+                use: "Long-term food preservation and gut health.",
+                preparation: "Submerge chopped vegetables in a 2% to 3% saltwater brine. Weigh down and ferment at room temperature for 1-4 weeks."
+            },
+            {
+                name: "Mullein (Verbascum thapsus)",
+                use: "Expectorant for respiratory issues and coughs.",
+                preparation: "Steep dried leaves in hot water for tea. Strain through a coffee filter to remove the fine irritating hairs before drinking."
+            },
+            {
+                name: "Activated Charcoal",
+                use: "Toxin absorption, upset stomach, and water filtration.",
+                preparation: "Burn hardwood completely, crush the charcoal into a fine powder. Mix a teaspoon with water for ingestion, or layer in a filter for water."
+            },
+            {
+                name: "Stinging Nettle (Urtica dioica)",
+                use: "Nutrient-dense food source and high-tensile cordage.",
+                preparation: "Boil leaves for 5 minutes to remove the sting before eating. Peel the outer fibers of mature stalks and reverse-wrap for rope."
+            },
+            {
+                name: "Comfrey (Symphytum officinale)",
+                use: "Accelerates healing of bruises, sprains, and broken bones.",
+                preparation: "Crush fresh leaves into a poultice and apply externally to the injured area. Do not use on deep puncture wounds."
+            },
+            {
+                name: "Garlic (Allium sativum)",
+                use: "Broad-spectrum natural antibiotic and antifungal.",
+                preparation: "Crush a raw clove and let it sit for 10 minutes to activate the allicin. Consume raw; heat destroys the active compounds."
+            },
+            {
+                name: "Dandelion (Taraxacum officinale)",
+                use: "Liver detoxification, digestion, and emergency foraging.",
+                preparation: "Roast the taproots for a coffee substitute. Eat the young spring leaves raw in salads for high vitamin content."
+            },
+            {
+                name: "Lemon Balm (Melissa officinalis)",
+                use: "Reduces anxiety, promotes sleep, and treats cold sores.",
+                preparation: "Steep fresh or dried leaves in hot water for 10 minutes for a calming tea, or crush and apply to sores."
+            },
+            {
+                name: "Echinacea (Echinacea purpurea)",
+                use: "Stimulates the immune system to fight off infections.",
+                preparation: "Decoct the roots by simmering in water for 20 minutes, or make a tincture using high-proof alcohol."
+            },
+            {
+                name: "Slippery Elm (Ulmus rubra)",
+                use: "Soothes sore throats and gastrointestinal inflammation.",
+                preparation: "Mix the powdered inner bark with cold water, then add boiling water to form a thick, soothing mucilage."
+            },
+            {
+                name: "Fire Cider",
+                use: "Potent decongestant and immune system booster.",
+                preparation: "Steep garlic, onions, horseradish, ginger, and hot peppers in apple cider vinegar for 4 weeks. Strain and mix with honey."
+            },
+            {
+                name: "Valerian Root (Valeriana officinalis)",
+                use: "Heavy sedative for severe insomnia and muscle spasms.",
+                preparation: "Steep the dried root in hot water for 15 minutes. Note: It has a very pungent, earthy smell."
+            }
+        ];
+
+        // --- RENDER ENGINE ---
+        const entryList = document.getElementById('entry-list');
+        const searchInput = document.getElementById('search-input');
+
+        const renderEntries = (data) => {
+            entryList.innerHTML = ''; // Clear loading text
+            data.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'entry-card';
+                li.innerHTML = `
+                    <h3 style="color: var(--primary); margin-bottom: 0.5rem;">${item.name}</h3>
+                    <p><strong>Primary Use:</strong> ${item.use}</p>
+                    <p style="margin-top: 0.5rem; color: #a0a0a0; font-size: 0.9rem;">
+                        <strong>Prep:</strong> ${item.preparation}
+                    </p>
+                `;
+                entryList.appendChild(li);
+            });
+        };
+
+        // Initial Render
+        renderEntries(database);
+
+        // Search functionality
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = database.filter(item => 
+                item.name.toLowerCase().includes(term) || 
+                item.use.toLowerCase().includes(term)
+            );
+            renderEntries(filtered);
+        });
+
+        // --- PWA & NETWORK LOGIC ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').then(() => {
+                    console.log('ServiceWorker registered.');
+                });
+            });
+        }
+
+        const statusBadge = document.getElementById('network-status');
+        const updateNetworkStatus = () => {
+            if (navigator.onLine) {
+                statusBadge.textContent = 'Online';
+                statusBadge.className = 'status-badge online';
+            } else {
+                statusBadge.textContent = 'Offline Mode';
+                statusBadge.className = 'status-badge offline';
+            }
+        };
+
+        window.addEventListener('online', updateNetworkStatus);
+        window.addEventListener('offline', updateNetworkStatus);
+        updateNetworkStatus();
+    </script>
+</body>
+</html>
